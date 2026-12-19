@@ -46,6 +46,11 @@ not connect automatically.
   an automatic build.
 - `F1`–`F4`: queue Intro, Groove, Break, or Drop; the scene switches at the
   next four-bar boundary.
+- `V` triggers the numbers-station sample; `I`, `P`, and `U` trigger the
+  shortwave scan, transmitter beacon, and steel impact.
+
+The three added effects are original generated samples. Regenerate them with
+`python3 generate_techno_samples.py`.
 
 ### MIDI keyboard jam (`jam.sh`)
 

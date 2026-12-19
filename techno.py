@@ -5,6 +5,12 @@ out = mido.open_output("TechnoMidi", virtual=True)
 devs = glob.glob("/dev/input/by-id/*-event-kbd")
 if not devs: exit(1)
 dev = evdev.InputDevice(devs[0])
+SAMPLE_NOTES = {
+    evdev.ecodes.KEY_V: 64,
+    evdev.ecodes.KEY_I: 65,
+    evdev.ecodes.KEY_P: 66,
+    evdev.ecodes.KEY_U: 67,
+}
 
 bpm = 140.0
 MIN_BPM = 60
@@ -101,7 +107,7 @@ def draw_ui():
     print(f" STEP:  [ {pat_str}]")
     print("--------------------------------------------------------------------------")
     print(" DRUM CHANNELS:                      | LIVE WEAPONS:")
-    print("  [SPACE] KICK (SIDECHAIN): [" + ("\033[92mON\033[0m" if kick_on else "\033[90m·\033[0m") + "]     |   [V] REAL COLD-WAR SPY BROADCAST")
+    print("  [SPACE] KICK (SIDECHAIN): [" + ("\033[92mON\033[0m" if kick_on else "\033[90m·\033[0m") + "]     |   [V] NUMBERS STATION")
     print("  [C]     CLAP:             [" + ("\033[92mON\033[0m" if clap_on else "\033[90m·\033[0m") + "]     |   [W] AIR-RAID SIREN: [" + ("\033[91mACTIVE\033[0m" if siren_on else "IDLE") + "]")
     print("  [H]     OFFBEAT HAT:      [" + ("\033[92mON\033[0m" if hat_on else "\033[90m·\033[0m") + "]     |   [Y] CYCLE 909 GROOVE SWING")
     print("  [S]     16th RIDE:        [" + ("\033[92mON\033[0m" if ride_on else "\033[90m·\033[0m") + "]     |   [F] DUB CHORD STAB")
@@ -117,6 +123,7 @@ def draw_ui():
     print("  [B] HOLD MACHINE-GUN ROLL         |   [G] GENERATE IN SCALE")
     print("  [X] AUTO-BUILD RISER DROP         |   [< / >] TRANSPOSE KEY (+/-)")
     print("  [F1-F4] QUEUE SCENE (APPLIES EVERY 4 BARS)")
+    print("  [I] RADIO SCAN [P] BEACON [U] STEEL HIT")
     print("  [K] SOLO KICK BREAKDOWN           |   RIFFS: [1] [2] [3] [4] [5] [6] [7] [8]")
     print("  [R] RECORD WAV: " + ("\033[91m● LIVE\033[0m" if recording else "OFF") + "           |   [Q] EXIT SYSTEM")
     print("==========================================================================")
@@ -193,8 +200,8 @@ for ev in dev.read_loop():
             elif ev.code == evdev.ecodes.KEY_S: ride_on = not ride_on
             elif ev.code == evdev.ecodes.KEY_E: anvil_on = not anvil_on
             elif ev.code == evdev.ecodes.KEY_A: acid_on = not acid_on
-            elif ev.code == evdev.ecodes.KEY_V:
-                out.send(mido.Message("note_on", channel=9, note=64, velocity=120))
+            elif ev.code in SAMPLE_NOTES:
+                out.send(mido.Message("note_on", channel=9, note=SAMPLE_NOTES[ev.code], velocity=120))
             elif ev.code == evdev.ecodes.KEY_W:
                 siren_on = not siren_on
                 out.send(mido.Message("note_on", channel=9, note=62, velocity=127 if siren_on else 0))
