@@ -11,6 +11,7 @@ cutoff = 80
 drive = 85
 delay_send = 80
 dj_hpf = 0
+key_shift = 0
 
 # Drum Channels
 kick_on = True
@@ -20,18 +21,37 @@ ride_on = True
 anvil_on = True
 acid_on = True
 
-# Performance States
+# Performance Modes
 stutter_roll = False
 tape_stop = False
 tape_drag = 1.0
+auto_build = False
+build_step = 0
 recording = False
 running = True
 
+# Drum Groove Modes
+KICK_GROOVES = [
+    ("STRAIGHT 4/4", [0, 4, 8, 12]),
+    ("BROKEN BEAT",  [0, 3, 6, 10, 12]),
+    ("DOUBLE RAVE",  [0, 4, 8, 12, 14, 15])
+]
+groove_idx = 0
+
+# 8 Classic Techno Acid Riffs
+RIFF_NAMES = [
+    "Rolling Hypnotic", "4 AM Octave Squelch", "Syncopated Drive", "Industrial Dark",
+    "Plastikman Minimal", "90s Rave Euphoria", "Chaotic Gabber", "Cascading Arp"
+]
 PATTERNS = [
     [36, 0, 36, 48, 0, 39, 36, 0, 41, 0, 36, 48, 39, 0, 43, 36],
-    [36, 36, 48, 36, 0, 41, 36, 48, 36, 39, 36, 0, 48, 46, 43, 39],
-    [36, 0, 0, 48, 36, 0, 41, 0, 36, 0, 0, 48, 36, 43, 0, 39],
-    [36, 48, 39, 41, 36, 48, 43, 41, 36, 48, 39, 41, 48, 46, 43, 39]
+    [36, 48, 36, 48, 39, 0, 41, 48, 36, 48, 43, 41, 48, 46, 43, 39],
+    [36, 0, 39, 0, 41, 36, 0, 43, 0, 41, 39, 0, 36, 48, 46, 0],
+    [36, 36, 0, 36, 0, 0, 36, 0, 36, 36, 0, 39, 36, 0, 41, 0],
+    [36, 0, 0, 0, 36, 0, 0, 39, 0, 0, 36, 0, 0, 0, 41, 0],
+    [48, 46, 43, 41, 39, 41, 43, 46, 48, 51, 48, 46, 43, 39, 41, 36],
+    [36, 39, 36, 41, 36, 43, 36, 46, 48, 46, 43, 41, 39, 36, 48, 36],
+    [36, 39, 41, 43, 48, 43, 41, 39, 36, 39, 41, 43, 48, 51, 48, 43]
 ]
 pat_idx = 0
 active_pat = list(PATTERNS[0])
@@ -54,29 +74,32 @@ def draw_ui():
     h_b = "█" * int(dj_hpf / 6) + "░" * (21 - int(dj_hpf / 6))
     
     print("==========================================================================")
-    print("      [SYS.05] BERGHAIN DUB CONSOLE // TACTILE DRUM MIXER                 ")
-    print(f"      TEMPO: {bpm} BPM   |   ACID PATTERN: #{pat_idx + 1}   |   RECORDING: " + ("\033[91m● LIVE\033[0m" if recording else "OFF"))
+    print(f" [SYS.06] BERGHAIN SUITE // RIFF: #{pat_idx + 1} ({RIFF_NAMES[pat_idx]})")
+    print(f" TEMPO: {bpm} BPM | GROOVE: {KICK_GROOVES[groove_idx][0]} | KEY: " + (f"+{key_shift}" if key_shift >= 0 else str(key_shift)) + " ST")
     print("==========================================================================")
     print(f" STEP:  [ {pat_str}]")
     print("--------------------------------------------------------------------------")
-    print(" DRUM CHANNELS (TOGGLES):          | LIVE SOUND SHAPING:")
-    print("  [SPACE] KICK (909):   [" + ("\033[92mON\033[0m" if kick_on else "\033[90m·\033[0m") + "]       |   [UP/DN] ACID CUTOFF:   [" + c_b + "]")
-    print("  [C]     CLAP:         [" + ("\033[92mON\033[0m" if clap_on else "\033[90m·\033[0m") + "]       |   [LF/RT] OVERDRIVE:     [" + d_b + "]")
-    print("  [H]     OFFBEAT HAT:  [" + ("\033[92mON\033[0m" if hat_on else "\033[90m·\033[0m") + "]       |   [[ / ]] DJ BASS-KILL:  [" + h_b + "] " + ("\033[91mCUT\033[0m" if dj_hpf > 30 else "SUB"))
-    print("  [S]     16th RIDE:    [" + ("\033[92mON\033[0m" if ride_on else "\033[90m·\033[0m") + "]       |   [D]     ECHO DUB DELAY:[TOGGLE SEND]")
-    print("  [E]     METAL ANVIL:  [" + ("\033[92mON\033[0m" if anvil_on else "\033[90m·\033[0m") + "]       |   [F]     HIT DUB CHORD STAB")
-    print("  [A]     303 ACID:     [" + ("\033[92mON\033[0m" if acid_on else "\033[90m·\033[0m") + "]       |")
+    print(" DRUM MUTES:                        | SOUND SCULPTING:")
+    print("  [SPACE] KICK (909):   [" + ("\033[92mON\033[0m" if kick_on else "\033[90m·\033[0m") + "]        |   [UP/DN] CUTOFF:      [" + c_b + "]")
+    print("  [C]     CLAP:         [" + ("\033[92mON\033[0m" if clap_on else "\033[90m·\033[0m") + "]        |   [LF/RT] OVERDRIVE:   [" + d_b + "]")
+    print("  [H]     OFFBEAT HAT:  [" + ("\033[92mON\033[0m" if hat_on else "\033[90m·\033[0m") + "]        |   [[ / ]] DJ BASS-KILL:[" + h_b + "] " + ("\033[91mCUT\033[0m" if dj_hpf > 30 else "SUB"))
+    print("  [S]     16th RIDE:    [" + ("\033[92mON\033[0m" if ride_on else "\033[90m·\033[0m") + "]        |   [D]     ECHO DUB:    [TOGGLE SEND]")
+    print("  [E]     METAL ANVIL:  [" + ("\033[92mON\033[0m" if anvil_on else "\033[90m·\033[0m") + "]        |   [F]     DUB CHORD STAB")
+    print("  [A]     303 ACID:     [" + ("\033[92mON\033[0m" if acid_on else "\033[90m·\033[0m") + "]        |   [O]     OCTAVE FLIP (HIGH/LOW)")
     print("--------------------------------------------------------------------------")
-    print(" DROP WEAPONS:")
-    print("  [B] HOLD FOR MACHINE-GUN ROLL    |   [T] HOLD FOR TAPE-STOP BRAKE")
-    print("  [K] SOLO KICK BREAKDOWN          |   [M] MUTATE ACID (NEW RANDOM RIFF)")
+    print(" LIVE DROP WEAPONS:")
+    print("  [T] HOLD TAPE-STOP BRAKE          |   [B] HOLD MACHINE-GUN ROLL")
+    print("  [X] AUTO-BUILD RISER DROP         |   [J] SWITCH KICK GROOVE")
+    print("  [K] SOLO KICK BREAKDOWN           |   [< / >] TRANSPOSE KEY (+/-)")
     print("--------------------------------------------------------------------------")
-    print(" PATTERNS: [1] Rolling  [2] Syncopated  [3] Dark Sub  [4] Peak Relentless")
-    print(" [R] Record Performance to WAV   |   [Q] Exit")
+    print(" ACID ALGORITHMS:")
+    print("  [M] SMART MUTATE (Evolves riff)   |   [G] GENERATE NEW PATTERN")
+    print("  RIFF PRESETS: [1] [2] [3] [4] [5] [6] [7] [8]")
+    print("  [R] Record WAV: " + ("\033[91m● LIVE\033[0m" if recording else "OFF") + "            |   [Q] Exit")
     print("==========================================================================")
 
 def clock_loop():
-    global step, tape_drag
+    global step, tape_drag, auto_build, build_step
     while running:
         s_time = time.time()
         
@@ -89,13 +112,22 @@ def clock_loop():
                 tape_drag = 1.0
                 out.send(mido.Message("pitchwheel", channel=0, pitch=0))
 
-        # Stutter Roll vs Normal Beat
-        if stutter_roll:
+        # Auto-Build Snare Riser Mode
+        if auto_build:
+            vel = min(127, 60 + build_step * 4)
+            out.send(mido.Message("note_on", channel=9, note=38, velocity=vel))
+            build_step += 1
+            if build_step >= 16:
+                auto_build = False
+                build_step = 0
+        elif stutter_roll:
             out.send(mido.Message("note_on", channel=9, note=38, velocity=115))
             if step % 2 == 0:
                 out.send(mido.Message("note_on", channel=9, note=36, velocity=125))
         elif not tape_stop:
-            if kick_on and step in (0, 4, 8, 12):
+            # Kick using active groove
+            kick_steps = KICK_GROOVES[groove_idx][1]
+            if kick_on and step in kick_steps:
                 out.send(mido.Message("note_on", channel=9, note=36, velocity=120))
             if clap_on and step in (4, 12):
                 out.send(mido.Message("note_on", channel=9, note=38, velocity=115))
@@ -108,7 +140,7 @@ def clock_loop():
             if acid_on:
                 note = active_pat[step]
                 if note > 0:
-                    out.send(mido.Message("note_on", channel=0, note=note, velocity=115))
+                    out.send(mido.Message("note_on", channel=0, note=note + key_shift, velocity=115))
         
         draw_ui()
         step = (step + 1) % 16
@@ -120,7 +152,6 @@ threading.Thread(target=clock_loop, daemon=True).start()
 
 for ev in dev.read_loop():
     if ev.type == evdev.ecodes.EV_KEY:
-        # Performance Actions (Hold keys)
         if ev.code == evdev.ecodes.KEY_B:
             stutter_roll = (ev.value in (1, 2))
         elif ev.code == evdev.ecodes.KEY_T:
@@ -133,25 +164,53 @@ for ev in dev.read_loop():
             elif ev.code == evdev.ecodes.KEY_S: ride_on = not ride_on
             elif ev.code == evdev.ecodes.KEY_E: anvil_on = not anvil_on
             elif ev.code == evdev.ecodes.KEY_A: acid_on = not acid_on
-            # Drop Weapons
+            
+            # Live Drops & Variations
+            elif ev.code == evdev.ecodes.KEY_X:
+                auto_build = True
+                build_step = 0
+            elif ev.code == evdev.ecodes.KEY_J:
+                groove_idx = (groove_idx + 1) % len(KICK_GROOVES)
             elif ev.code == evdev.ecodes.KEY_F:
                 out.send(mido.Message("note_on", channel=9, note=60, velocity=120))
             elif ev.code == evdev.ecodes.KEY_K:
-                # Solo Kick / Kill everything else
                 acid_on = not acid_on
                 hat_on = acid_on
                 clap_on = acid_on
                 ride_on = acid_on
                 anvil_on = acid_on
+            elif ev.code == evdev.ecodes.KEY_O:
+                # Octave Flip (+12 or -12)
+                active_pat = [(n + 12 if n < 48 else n - 12) if n > 0 else 0 for n in active_pat]
+                
+            # Key Transposition (< and > / Comma and Dot)
+            elif ev.code == evdev.ecodes.KEY_DOT:
+                key_shift = min(12, key_shift + 1)
+            elif ev.code == evdev.ecodes.KEY_COMMA:
+                key_shift = max(-12, key_shift - 1)
+                
+            # Smart Mutate (Alters 2-3 notes without ruining groove)
             elif ev.code == evdev.ecodes.KEY_M:
-                pool = [0, 36, 36, 39, 41, 43, 46, 48]
-                active_pat = [random.choice(pool) for _ in range(16)]
-            # Pattern Selectors
-            elif ev.code == evdev.ecodes.KEY_1: pat_idx, active_pat = 0, list(PATTERNS[0])
-            elif ev.code == evdev.ecodes.KEY_2: pat_idx, active_pat = 1, list(PATTERNS[1])
-            elif ev.code == evdev.ecodes.KEY_3: pat_idx, active_pat = 2, list(PATTERNS[2])
-            elif ev.code == evdev.ecodes.KEY_4: pat_idx, active_pat = 3, list(PATTERNS[3])
-            # DJ Sound Controls
+                pool = [36, 39, 41, 43, 46, 48]
+                for _ in range(3):
+                    idx = random.randint(0, 15)
+                    active_pat[idx] = random.choice(pool) if random.random() > 0.3 else 0
+                    
+            # Generative Acid (Complete reshuffle in Phrygian)
+            elif ev.code == evdev.ecodes.KEY_G:
+                scale = [36, 37, 40, 41, 43, 45, 48]
+                active_pat = [random.choice(scale) if random.random() > 0.4 else 0 for _ in range(16)]
+                active_pat[0] = 36 # Anchor the downbeat
+                
+            # 8 Pattern Presets
+            elif ev.code in (evdev.ecodes.KEY_1, evdev.ecodes.KEY_2, evdev.ecodes.KEY_3, evdev.ecodes.KEY_4,
+                             evdev.ecodes.KEY_5, evdev.ecodes.KEY_6, evdev.ecodes.KEY_7, evdev.ecodes.KEY_8):
+                num_map = {evdev.ecodes.KEY_1:0, evdev.ecodes.KEY_2:1, evdev.ecodes.KEY_3:2, evdev.ecodes.KEY_4:3,
+                           evdev.ecodes.KEY_5:4, evdev.ecodes.KEY_6:5, evdev.ecodes.KEY_7:6, evdev.ecodes.KEY_8:7}
+                pat_idx = num_map[ev.code]
+                active_pat = list(PATTERNS[pat_idx])
+                
+            # Sound Knobs
             elif ev.code == evdev.ecodes.KEY_D:
                 delay_send = 0 if delay_send >= 100 else delay_send + 30
                 out.send(mido.Message("control_change", control=4, value=delay_send))
