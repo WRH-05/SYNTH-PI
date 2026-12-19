@@ -33,14 +33,19 @@ not connect automatically.
 
 ### Techno groovebox (`run_techno.sh`)
 
-- `1`–`8`: choose a riff; `,` / `.`: transpose; `G`: generate a riff;
-  `M`: mutate the current riff.
+- `1`–`8`: choose a riff; `,` / `.`: transpose; the terminal shows the
+  transpose amount and resulting key.
+- `N`: cycle minor pentatonic, natural minor, Dorian, Phrygian, and blues
+  scales. `G` generates and `M` mutates a riff within the selected scale.
+- `-` / `=`: lower / raise tempo by 2 BPM (60–200 BPM).
 - `Space`, `C`, `H`, `S`, `E`, `A`: toggle drum and acid parts; `J` changes
   the kick groove and `Y` changes swing.
 - Arrow keys adjust cutoff and drive; `D` changes delay; `R` records;
   `Q` exits.
 - `B` holds a stutter roll, `T` holds the tape-stop effect, and `X` triggers
   an automatic build.
+- `F1`–`F4`: queue Intro, Groove, Break, or Drop; the scene switches at the
+  next four-bar boundary.
 
 ### MIDI keyboard jam (`jam.sh`)
 
@@ -50,24 +55,16 @@ not connect automatically.
 
 ## Growing the musical range
 
-The controllers already offer several riffs, grooves, presets, and live
-effects. The most useful next step is to make them support more kinds of
-musical ideas, not just add more sound effects:
+The techno mode now has scale-aware riff generation and mutation, selectable
+scales, visible transposition, adjustable tempo, and four-bar scene changes.
+The next musical upgrades worth exploring are:
 
-1. **Scales and keys:** add selectable major, minor, pentatonic, blues, and
-   modal scales, with a root-note control. Quantize generated notes to the
-   chosen scale so riffs remain musically coherent.
-2. **Harmony:** add chord modes and progressions, plus an arpeggiator. Make
-   the same controls work across the workstation and groovebox.
-3. **More rhythmic feels:** offer different meters and subdivisions, and
-   provide reusable rhythm patterns beyond the current four-on-the-floor
-   techno grooves.
-4. **More ways to shape a phrase:** add sequence length, note duration,
-   rests, accents, and phrase variation. Let players save and recall their
-   own patterns instead of relying only on built-in riffs.
-5. **More musical styles:** grow the preset patterns and grooves toward
-   contrasting styles—such as breakbeat, ambient, synth-pop, and odd-meter
-   experiments—while keeping them editable and mixable.
-
-These are ideas for future development; the current controls and sounds are
-described above.
+1. **Harmony:** add chord beds or progressions that work with the selected
+   scale, then let the acid line play against them.
+2. **More rhythmic feels:** add editable subdivisions and patterns for
+   breakbeat, half-time, and odd-meter experiments.
+3. **Phrase building:** let players create variations, arrange scenes into
+   longer sets, and save their own patterns.
+4. **A synced visualizer:** build visuals from the sequencer's beat, step,
+   pitch, and scene state so the visuals stay in time without analyzing the
+   audio after the fact.
