@@ -13,7 +13,6 @@ delay_send = 80
 dj_hpf = 0
 key_shift = 0
 
-# Drum Channels
 kick_on = True
 clap_on = True
 hat_on = True
@@ -21,7 +20,6 @@ ride_on = True
 anvil_on = True
 acid_on = True
 
-# Performance States
 stutter_roll = False
 tape_stop = False
 tape_drag = 1.0
@@ -31,11 +29,9 @@ siren_on = False
 recording = False
 running = True
 
-# 909 Groove Swing Modes
 SWING_MODES = [("STRAIGHT (50%)", 0.0), ("SUBTLE (54%)", 0.08), ("909 BOUNCE (58%)", 0.16), ("HEAVY SWING (62%)", 0.24)]
 swing_idx = 0
 
-# Kick Groove Variations
 KICK_GROOVES = [
     ("STRAIGHT 4/4", [0, 4, 8, 12]),
     ("BROKEN BEAT",  [0, 3, 6, 10, 12]),
@@ -43,7 +39,6 @@ KICK_GROOVES = [
 ]
 groove_idx = 0
 
-# 8 Classic Riffs
 RIFF_NAMES = [
     "Rolling Hypnotic", "4 AM Octave Acid", "Syncopated Drive", "Industrial Dark",
     "Plastikman Minimal", "90s Rave Euphoria", "Chaotic Gabber", "Cascading Arp"
@@ -108,8 +103,6 @@ def clock_loop():
     global step, tape_drag, auto_build, build_step
     while running:
         s_time = time.time()
-        
-        # Tape Stop Brake Logic
         if tape_stop:
             tape_drag = min(5.0, tape_drag + 0.6)
             out.send(mido.Message("pitchwheel", channel=0, pitch=-8192))
@@ -118,7 +111,6 @@ def clock_loop():
                 tape_drag = 1.0
                 out.send(mido.Message("pitchwheel", channel=0, pitch=0))
 
-        # Auto-Build Snare Riser Mode
         if auto_build:
             vel = min(127, 60 + build_step * 4)
             out.send(mido.Message("note_on", channel=9, note=38, velocity=vel))
@@ -148,13 +140,10 @@ def clock_loop():
                     out.send(mido.Message("note_on", channel=0, note=note + key_shift, velocity=115))
         
         draw_ui()
-        
-        # Calculate 909 Groove Swing
         base_dur = 60.0 / (bpm * 4)
         swing_off = SWING_MODES[swing_idx][1]
         step_factor = (1.0 + swing_off) if (step % 2 == 0) else (1.0 - swing_off)
         step_dur = base_dur * step_factor * tape_drag
-        
         step = (step + 1) % 16
         delay = step_dur - (time.time() - s_time)
         if delay > 0: time.sleep(delay)
@@ -168,15 +157,12 @@ for ev in dev.read_loop():
         elif ev.code == evdev.ecodes.KEY_T:
             tape_stop = (ev.value in (1, 2))
         elif ev.value == 1:
-            # Drum Channel Toggles
             if ev.code == evdev.ecodes.KEY_SPACE: kick_on = not kick_on
             elif ev.code == evdev.ecodes.KEY_C: clap_on = not clap_on
             elif ev.code == evdev.ecodes.KEY_H: hat_on = not hat_on
             elif ev.code == evdev.ecodes.KEY_S: ride_on = not ride_on
             elif ev.code == evdev.ecodes.KEY_E: anvil_on = not anvil_on
             elif ev.code == evdev.ecodes.KEY_A: acid_on = not acid_on
-            
-            # Thematic Weapons
             elif ev.code == evdev.ecodes.KEY_V:
                 out.send(mido.Message("note_on", channel=9, note=64, velocity=120))
             elif ev.code == evdev.ecodes.KEY_W:
