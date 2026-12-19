@@ -5,38 +5,22 @@ devs = glob.glob("/dev/input/by-id/*-event-kbd")
 if not devs: exit(1)
 dev = evdev.InputDevice(devs[0])
 
-# Piano Keys for Live Solo Shredding
-SOLO_KEYS = {
-    evdev.ecodes.KEY_A: 60, evdev.ecodes.KEY_W: 61, evdev.ecodes.KEY_S: 62,
-    evdev.ecodes.KEY_E: 63, evdev.ecodes.KEY_D: 64, evdev.ecodes.KEY_F: 65,
-    evdev.ecodes.KEY_T: 66, evdev.ecodes.KEY_G: 67, evdev.ecodes.KEY_Y: 68,
-    evdev.ecodes.KEY_H: 69, evdev.ecodes.KEY_U: 70, evdev.ecodes.KEY_J: 71,
-    evdev.ecodes.KEY_K: 72
-}
-
-# Banks Definition
-BANKS = {
-    1: {"name": "DEEP MINIMAL SUB",  "bpm": 136.0, "cutoff": 45,  "drive": 50,  "delay": 40, "kick": True,  "clap": False, "hat": False, "ride": False, "euclid": True,  "acid": True},
-    2: {"name": "PEAK ACID (4 AM)",  "bpm": 140.0, "cutoff": 85,  "drive": 85,  "delay": 85, "kick": True,  "clap": True,  "hat": True,  "ride": True,  "euclid": True,  "acid": True},
-    3: {"name": "INDUSTRIAL RAVE",   "bpm": 145.0, "cutoff": 120, "drive": 120, "delay": 70, "kick": True,  "clap": True,  "hat": True,  "ride": True,  "euclid": True,  "acid": True},
-    4: {"name": "ATMOSPHERIC DROP",  "bpm": 138.0, "cutoff": 65,  "drive": 40,  "delay": 95, "kick": False, "clap": False, "hat": False, "ride": False, "euclid": False, "acid": True}
-}
-
-active_bank = 2
-cfg = BANKS[active_bank]
-bpm = cfg["bpm"]
-cutoff = cfg["cutoff"]
-drive = cfg["drive"]
-delay_send = cfg["delay"]
-kick_on = cfg["kick"]
-clap_on = cfg["clap"]
-hat_on = cfg["hat"]
-ride_on = cfg["ride"]
-euclid_on = cfg["euclid"]
-acid_on = cfg["acid"]
-
-dj_hpf = 0
+bpm = 140.0
 step = 0
+cutoff = 80
+drive = 85
+delay_send = 80
+dj_hpf = 0
+
+# Drum Channels
+kick_on = True
+clap_on = True
+hat_on = True
+ride_on = True
+anvil_on = True
+acid_on = True
+
+# Performance States
 stutter_roll = False
 tape_stop = False
 tape_drag = 1.0
@@ -52,19 +36,10 @@ PATTERNS = [
 pat_idx = 0
 active_pat = list(PATTERNS[0])
 
-def apply_bank(b):
-    global active_bank, bpm, cutoff, drive, delay_send, kick_on, clap_on, hat_on, ride_on, euclid_on, acid_on, dj_hpf
-    active_bank = b
-    c = BANKS[b]
-    bpm, cutoff, drive, delay_send = c["bpm"], c["cutoff"], c["drive"], c["delay"]
-    kick_on, clap_on, hat_on, ride_on, euclid_on, acid_on = c["kick"], c["clap"], c["hat"], c["ride"], c["euclid"], c["acid"]
-    dj_hpf = 0
-    out.send(mido.Message("control_change", control=1, value=cutoff))
-    out.send(mido.Message("control_change", control=2, value=drive))
-    out.send(mido.Message("control_change", control=4, value=delay_send))
-    out.send(mido.Message("control_change", control=5, value=dj_hpf))
-
-apply_bank(2)
+out.send(mido.Message("control_change", control=1, value=cutoff))
+out.send(mido.Message("control_change", control=2, value=drive))
+out.send(mido.Message("control_change", control=4, value=delay_send))
+out.send(mido.Message("control_change", control=5, value=dj_hpf))
 
 def draw_ui():
     sys.stdout.write("\033[H\033[J")
@@ -79,24 +54,25 @@ def draw_ui():
     h_b = "█" * int(dj_hpf / 6) + "░" * (21 - int(dj_hpf / 6))
     
     print("==========================================================================")
-    print(f"  [SYS.04] BERGHAIN COMPLETE RIG // BANK #{active_bank}: {BANKS[active_bank]["name"]} ")
-    print(f"  TEMPO: {bpm} BPM   |   ACID PATTERN: #{pat_idx + 1}   |   EUCLID PERC: " + ("\033[92m7-STEP\033[0m" if euclid_on else "\033[90mOFF\033[0m"))
+    print("      [SYS.05] BERGHAIN DUB CONSOLE // TACTILE DRUM MIXER                 ")
+    print(f"      TEMPO: {bpm} BPM   |   ACID PATTERN: #{pat_idx + 1}   |   RECORDING: " + ("\033[91m● LIVE\033[0m" if recording else "OFF"))
     print("==========================================================================")
     print(f" STEP:  [ {pat_str}]")
     print("--------------------------------------------------------------------------")
-    status_drums = f"KICK:[" + ("ON" if kick_on else "·") + f"] CLAP:[" + ("ON" if clap_on else "·") + f"] HAT:[" + ("ON" if hat_on else "·") + f"] RIDE:[" + ("ON" if ride_on else "·") + f"] ANVIL:[" + ("ON" if euclid_on else "·") + "]"
-    print(f" DRUMS:  {status_drums}")
-    tape_status = "\033[91m● BRAKE ACTIVE!\033[0m" if tape_stop else "\033[92mRUNNING\033[0m"
-    print(f" ENGINE: {tape_status}   |   STUTTER: " + ("\033[91m● ROLL\033[0m" if stutter_roll else "IDLE"))
+    print(" DRUM CHANNELS (TOGGLES):          | LIVE SOUND SHAPING:")
+    print("  [SPACE] KICK (909):   [" + ("\033[92mON\033[0m" if kick_on else "\033[90m·\033[0m") + "]       |   [UP/DN] ACID CUTOFF:   [" + c_b + "]")
+    print("  [C]     CLAP:         [" + ("\033[92mON\033[0m" if clap_on else "\033[90m·\033[0m") + "]       |   [LF/RT] OVERDRIVE:     [" + d_b + "]")
+    print("  [H]     OFFBEAT HAT:  [" + ("\033[92mON\033[0m" if hat_on else "\033[90m·\033[0m") + "]       |   [[ / ]] DJ BASS-KILL:  [" + h_b + "] " + ("\033[91mCUT\033[0m" if dj_hpf > 30 else "SUB"))
+    print("  [S]     16th RIDE:    [" + ("\033[92mON\033[0m" if ride_on else "\033[90m·\033[0m") + "]       |   [D]     ECHO DUB DELAY:[TOGGLE SEND]")
+    print("  [E]     METAL ANVIL:  [" + ("\033[92mON\033[0m" if anvil_on else "\033[90m·\033[0m") + "]       |   [F]     HIT DUB CHORD STAB")
+    print("  [A]     303 ACID:     [" + ("\033[92mON\033[0m" if acid_on else "\033[90m·\033[0m") + "]       |")
     print("--------------------------------------------------------------------------")
-    print(f" [UP/DN] ACID CUTOFF:        [{c_b}] {cutoff * 45 + 90} Hz")
-    print(f" [LF/RT] MASTER OVERDRIVE:   [{d_b}] {drive}% DRIVE")
-    print(f" [[ / ]] DJ BASS-KILL SWEEP: [{h_b}] " + ("\033[91mBASS CUT!\033[0m" if dj_hpf > 30 else "SUB FULL"))
+    print(" DROP WEAPONS:")
+    print("  [B] HOLD FOR MACHINE-GUN ROLL    |   [T] HOLD FOR TAPE-STOP BRAKE")
+    print("  [K] SOLO KICK BREAKDOWN          |   [M] MUTATE ACID (NEW RANDOM RIFF)")
     print("--------------------------------------------------------------------------")
-    print(" SCENES: [1] Minimal  [2] Peak Acid  [3] Industrial Rave  [4] Breakdown")
-    print(" WEAPONS:[SPACE] Tape Stop Brake  | [TAB] Stutter Roll  | [ENTER] Dub Chord")
-    print(" LIVE:   [A-K] Play Live Lead Solos Directly Over The Beat!")
-    print(" TOOLS:  [M] Mutate Acid | [P] Cycle Presets | [R] Record WAV | [Q] Exit")
+    print(" PATTERNS: [1] Rolling  [2] Syncopated  [3] Dark Sub  [4] Peak Relentless")
+    print(" [R] Record Performance to WAV   |   [Q] Exit")
     print("==========================================================================")
 
 def clock_loop():
@@ -104,20 +80,20 @@ def clock_loop():
     while running:
         s_time = time.time()
         
-        # Tape Stop Brake Engine
+        # Tape Stop Brake Logic
         if tape_stop:
             tape_drag = min(5.0, tape_drag + 0.6)
             out.send(mido.Message("pitchwheel", channel=0, pitch=-8192))
-            out.send(mido.Message("pitchwheel", channel=1, pitch=-8192))
         else:
             if tape_drag > 1.0:
                 tape_drag = 1.0
                 out.send(mido.Message("pitchwheel", channel=0, pitch=0))
-                out.send(mido.Message("pitchwheel", channel=1, pitch=0))
 
+        # Stutter Roll vs Normal Beat
         if stutter_roll:
             out.send(mido.Message("note_on", channel=9, note=38, velocity=115))
-            if step % 2 == 0: out.send(mido.Message("note_on", channel=9, note=36, velocity=125))
+            if step % 2 == 0:
+                out.send(mido.Message("note_on", channel=9, note=36, velocity=125))
         elif not tape_stop:
             if kick_on and step in (0, 4, 8, 12):
                 out.send(mido.Message("note_on", channel=9, note=36, velocity=120))
@@ -127,11 +103,12 @@ def clock_loop():
                 out.send(mido.Message("note_on", channel=9, note=42, velocity=100))
             if ride_on and step % 2 == 1:
                 out.send(mido.Message("note_on", channel=9, note=51, velocity=90))
-            if euclid_on and step % 7 == 0:
+            if anvil_on and step % 7 == 0:
                 out.send(mido.Message("note_on", channel=9, note=56, velocity=85))
             if acid_on:
                 note = active_pat[step]
-                if note > 0: out.send(mido.Message("note_on", channel=0, note=note, velocity=115))
+                if note > 0:
+                    out.send(mido.Message("note_on", channel=0, note=note, velocity=115))
         
         draw_ui()
         step = (step + 1) % 16
@@ -143,42 +120,47 @@ threading.Thread(target=clock_loop, daemon=True).start()
 
 for ev in dev.read_loop():
     if ev.type == evdev.ecodes.EV_KEY:
-        # Live Lead Soloing (A-K)
-        if ev.code in SOLO_KEYS:
-            n = SOLO_KEYS[ev.code]
-            if ev.value == 1: out.send(mido.Message("note_on", channel=1, note=n, velocity=120))
-            elif ev.value == 0: out.send(mido.Message("note_off", channel=1, note=n, velocity=0))
-        # Tape Stop Brake (Hold Spacebar)
-        elif ev.code == evdev.ecodes.KEY_SPACE:
-            tape_stop = (ev.value in (1, 2))
-        # Stutter Roll (Hold Tab)
-        elif ev.code == evdev.ecodes.KEY_TAB:
+        # Performance Actions (Hold keys)
+        if ev.code == evdev.ecodes.KEY_B:
             stutter_roll = (ev.value in (1, 2))
+        elif ev.code == evdev.ecodes.KEY_T:
+            tape_stop = (ev.value in (1, 2))
         elif ev.value == 1:
-            # Bank Switching
-            if ev.code == evdev.ecodes.KEY_1: apply_bank(1)
-            elif ev.code == evdev.ecodes.KEY_2: apply_bank(2)
-            elif ev.code == evdev.ecodes.KEY_3: apply_bank(3)
-            elif ev.code == evdev.ecodes.KEY_4: apply_bank(4)
-            # Dub Chord
-            elif ev.code == evdev.ecodes.KEY_ENTER:
+            # Drum Channel Toggles
+            if ev.code == evdev.ecodes.KEY_SPACE: kick_on = not kick_on
+            elif ev.code == evdev.ecodes.KEY_C: clap_on = not clap_on
+            elif ev.code == evdev.ecodes.KEY_H: hat_on = not hat_on
+            elif ev.code == evdev.ecodes.KEY_S: ride_on = not ride_on
+            elif ev.code == evdev.ecodes.KEY_E: anvil_on = not anvil_on
+            elif ev.code == evdev.ecodes.KEY_A: acid_on = not acid_on
+            # Drop Weapons
+            elif ev.code == evdev.ecodes.KEY_F:
                 out.send(mido.Message("note_on", channel=9, note=60, velocity=120))
-            # Mutate Acid
+            elif ev.code == evdev.ecodes.KEY_K:
+                # Solo Kick / Kill everything else
+                acid_on = not acid_on
+                hat_on = acid_on
+                clap_on = acid_on
+                ride_on = acid_on
+                anvil_on = acid_on
             elif ev.code == evdev.ecodes.KEY_M:
                 pool = [0, 36, 36, 39, 41, 43, 46, 48]
                 active_pat = [random.choice(pool) for _ in range(16)]
-            # Cycle Presets
-            elif ev.code == evdev.ecodes.KEY_P:
-                pat_idx = (pat_idx + 1) % len(PATTERNS)
-                active_pat = list(PATTERNS[pat_idx])
-            # DJ HPF Sweep
+            # Pattern Selectors
+            elif ev.code == evdev.ecodes.KEY_1: pat_idx, active_pat = 0, list(PATTERNS[0])
+            elif ev.code == evdev.ecodes.KEY_2: pat_idx, active_pat = 1, list(PATTERNS[1])
+            elif ev.code == evdev.ecodes.KEY_3: pat_idx, active_pat = 2, list(PATTERNS[2])
+            elif ev.code == evdev.ecodes.KEY_4: pat_idx, active_pat = 3, list(PATTERNS[3])
+            # DJ Sound Controls
+            elif ev.code == evdev.ecodes.KEY_D:
+                delay_send = 0 if delay_send >= 100 else delay_send + 30
+                out.send(mido.Message("control_change", control=4, value=delay_send))
             elif ev.code == evdev.ecodes.KEY_RIGHTBRACE:
                 dj_hpf = min(120, dj_hpf + 15)
                 out.send(mido.Message("control_change", control=5, value=dj_hpf))
             elif ev.code == evdev.ecodes.KEY_LEFTBRACE:
                 dj_hpf = max(0, dj_hpf - 15)
                 out.send(mido.Message("control_change", control=5, value=dj_hpf))
-            # Knobs
             elif ev.code == evdev.ecodes.KEY_UP:
                 cutoff = min(127, cutoff + 7)
                 out.send(mido.Message("control_change", control=1, value=cutoff))
