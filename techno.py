@@ -1,5 +1,5 @@
 import evdev, mido, glob, time, threading, sys
-from music import SCALES, build_scale, generate_pattern, mutate_pattern, quantize_pattern
+from music import SCALES, TECHNO_RIFFS, build_scale, generate_pattern, mutate_pattern, quantize_pattern
 
 out = mido.open_output("TechnoMidi", virtual=True)
 devs = glob.glob("/dev/input/by-id/*-event-kbd")
@@ -22,7 +22,7 @@ drive = 85
 delay_send = 80
 dj_hpf = 0
 key_shift = 0
-scale_idx = 0
+scale_idx = 3
 
 kick_on = True
 clap_on = True
@@ -50,21 +50,9 @@ KICK_GROOVES = [
 ]
 groove_idx = 0
 
-RIFF_NAMES = [
-    "Rolling Hypnotic", "4 AM Octave Acid", "Syncopated Drive", "Industrial Dark",
-    "Plastikman Minimal", "90s Rave Euphoria", "Chaotic Gabber", "Cascading Arp"
-]
-PATTERNS = [
-    [36, 0, 36, 48, 0, 39, 36, 0, 41, 0, 36, 48, 39, 0, 43, 36],
-    [36, 48, 36, 48, 39, 0, 41, 48, 36, 48, 43, 41, 48, 46, 43, 39],
-    [36, 0, 39, 0, 41, 36, 0, 43, 0, 41, 39, 0, 36, 48, 46, 0],
-    [36, 36, 0, 36, 0, 0, 36, 0, 36, 36, 0, 39, 36, 0, 41, 0],
-    [36, 0, 0, 0, 36, 0, 0, 39, 0, 0, 36, 0, 0, 0, 41, 0],
-    [48, 46, 43, 41, 39, 41, 43, 46, 48, 51, 48, 46, 43, 39, 41, 36],
-    [36, 39, 36, 41, 36, 43, 36, 46, 48, 46, 43, 41, 39, 36, 48, 36],
-    [36, 39, 41, 43, 48, 43, 41, 39, 36, 39, 41, 43, 48, 51, 48, 43]
-]
 pat_idx = 0
+RIFF_NAMES = [name for name, _ in TECHNO_RIFFS]
+PATTERNS = [pattern for _, pattern in TECHNO_RIFFS]
 active_pat = list(PATTERNS[0])
 
 SCENES = [

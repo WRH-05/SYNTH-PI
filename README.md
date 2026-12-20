@@ -33,6 +33,7 @@ not connect automatically.
 
 ### Techno groovebox (`run_techno.sh`)
 
+- Starts in Phrygian with eight original, low-register industrial acid riffs.
 - `1`–`8`: choose a riff; `,` / `.`: transpose; the terminal shows the
   transpose amount and resulting key.
 - `N`: cycle minor pentatonic, natural minor, Dorian, Phrygian, and blues

@@ -1,7 +1,7 @@
 import random
 import unittest
 
-from music import SCALES, build_scale, generate_pattern, mutate_pattern, quantize_pattern
+from music import SCALES, TECHNO_RIFFS, build_scale, generate_pattern, mutate_pattern, quantize_pattern
 
 
 class MusicPatternTests(unittest.TestCase):
@@ -30,6 +30,16 @@ class MusicPatternTests(unittest.TestCase):
         self.assertEqual(result[0], 36)
         self.assertTrue(all(note == 0 or note in self.scale for note in result))
         self.assertNotEqual(result, original)
+
+    def test_techno_riffs_are_sixteen_steps_in_the_default_phrygian_scale(self):
+        scale = build_scale(36, SCALES[3][1])
+
+        self.assertEqual(len(TECHNO_RIFFS), 8)
+        for name, pattern in TECHNO_RIFFS:
+            with self.subTest(riff=name):
+                self.assertEqual(len(pattern), 16)
+                self.assertEqual(pattern[0], 36)
+                self.assertTrue(all(note == 0 or note in scale for note in pattern))
 
 
 if __name__ == "__main__":
