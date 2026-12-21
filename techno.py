@@ -45,7 +45,7 @@ swing_idx = 0
 
 KICK_GROOVES = [
     ("STRAIGHT 4/4", [0, 4, 8, 12]),
-    ("BROKEN BEAT",  [0, 3, 6, 10, 12]),
+    ("HALF-TIME STOMP", [0, 8]),
     ("DOUBLE RAVE",  [0, 4, 8, 12, 14, 15])
 ]
 groove_idx = 0

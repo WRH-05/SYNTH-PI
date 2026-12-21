@@ -38,8 +38,24 @@ class MusicPatternTests(unittest.TestCase):
         for name, pattern in TECHNO_RIFFS:
             with self.subTest(riff=name):
                 self.assertEqual(len(pattern), 16)
-                self.assertEqual(pattern[0], 36)
+                self.assertIn(pattern[0], scale)
                 self.assertTrue(all(note == 0 or note in scale for note in pattern))
+
+    def test_selected_original_riffs_are_restored(self):
+        riffs = dict(TECHNO_RIFFS)
+
+        self.assertEqual(
+            riffs["4 AM Octave Acid"],
+            [36, 48, 36, 48, 39, 0, 41, 48, 36, 48, 43, 41, 48, 46, 43, 39],
+        )
+        self.assertEqual(
+            riffs["90s Rave Euphoria"],
+            [48, 46, 43, 41, 39, 41, 43, 46, 48, 51, 48, 46, 43, 39, 41, 36],
+        )
+        self.assertEqual(
+            riffs["Cascading Arp"],
+            [36, 39, 41, 43, 48, 43, 41, 39, 36, 39, 41, 43, 48, 51, 48, 43],
+        )
 
 
 if __name__ == "__main__":

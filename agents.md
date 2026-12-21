@@ -27,8 +27,8 @@ Windows launchers.
   selection, transpose, scenes, performance effects, and MIDI output.
 - `music.py`: scale definitions and reusable scale building, quantization,
   random riff generation, mutation, and the eight built-in techno riffs.
-- `techno.pd`: techno MIDI receiver, acid voice, drum synthesis, samples,
-  effects, master output, and WAV recording.
+-   `techno.pd`: techno MIDI receiver, acid voice with a separate sub-bass layer,
+  drum synthesis, samples, effects, master output, and WAV recording.
 - `jam.py`: keyboard notes, drum pads, sound selection, and a simple drum loop.
 - `jam.sh`: starts the FluidSynth-based jam mode.
 - `run.sh` and `run_techno.sh`: start Pure Data and their corresponding
@@ -73,7 +73,8 @@ virtual MIDI ports; the scripts try to connect them with `aconnect`.
 - `-` / `=`: change tempo by 2 BPM, bounded to 60–200 BPM.
 - `Space`, `C`, `H`, `S`, `E`, `A`: toggle kick, clap, hat, ride, anvil, and
   acid. `K` toggles acid and the other non-kick parts together.
-- `J`: cycle kick grooves. `Y`: cycle swing presets.
+- `J`: cycle Straight 4/4, Half-Time Stomp, and Double Rave kick grooves.
+  `Y`: cycle swing presets.
 - Up/down arrows: raise/lower filter cutoff. Left/right arrows:
   lower/raise drive. `D`: cycle delay send. `[` / `]`: lower/raise the
   DJ high-pass (bass cut).
@@ -88,7 +89,8 @@ virtual MIDI ports; the scripts try to connect them with `aconnect`.
 The techno mode starts with the Phrygian scale and a low-register riff. The
 built-in riffs use C as their base root (MIDI note 36) and are original
 patterns designed around sparse repetition and dark, close-interval tension.
-The notes are MIDI pitch values; `0` means a rest.
+Riffs 2, 6, and 8 retain their earlier versions. The notes are MIDI pitch
+values; `0` means a rest.
 
 ## MIDI contract in techno mode
 

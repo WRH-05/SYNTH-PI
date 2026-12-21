@@ -39,8 +39,9 @@ not connect automatically.
 - `N`: cycle minor pentatonic, natural minor, Dorian, Phrygian, and blues
   scales. `G` generates and `M` mutates a riff within the selected scale.
 - `-` / `=`: lower / raise tempo by 2 BPM (60–200 BPM).
-- `Space`, `C`, `H`, `S`, `E`, `A`: toggle drum and acid parts; `J` changes
-  the kick groove and `Y` changes swing.
+- `Space`, `C`, `H`, `S`, `E`, `A`: toggle drum and acid parts; `J` cycles
+  Straight 4/4, Half-Time Stomp, and Double Rave kick grooves; `Y` changes
+  swing.
 - Arrow keys adjust cutoff and drive; `D` changes delay; `R` records;
   `Q` exits.
 - `B` holds a stutter roll, `T` holds the tape-stop effect, and `X` triggers
