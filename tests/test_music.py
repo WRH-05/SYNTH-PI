@@ -1,7 +1,7 @@
 import random
 import unittest
 
-from music import SCALES, TECHNO_RIFFS, build_scale, generate_pattern, mutate_pattern, quantize_pattern
+from music import DRUM_FEELS, SCALES, TECHNO_RIFFS, build_scale, generate_pattern, mutate_pattern, quantize_pattern
 
 
 class MusicPatternTests(unittest.TestCase):
@@ -56,6 +56,13 @@ class MusicPatternTests(unittest.TestCase):
             riffs["Cascading Arp"],
             [36, 39, 41, 43, 48, 43, 41, 39, 36, 39, 41, 43, 48, 51, 48, 43],
         )
+
+    def test_drum_feels_use_only_sixteen_step_positions(self):
+        self.assertEqual([feel[0] for feel in DRUM_FEELS], ["INDUSTRIAL", "HALF-TIME", "SPARSE"])
+        for feel_name, *part_steps in DRUM_FEELS:
+            with self.subTest(feel=feel_name):
+                for steps in part_steps:
+                    self.assertTrue(all(0 <= step < 16 for step in steps))
 
 
 if __name__ == "__main__":

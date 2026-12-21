@@ -1,5 +1,5 @@
 import evdev, mido, glob, time, threading, sys
-from music import SCALES, TECHNO_RIFFS, build_scale, generate_pattern, mutate_pattern, quantize_pattern
+from music import DRUM_FEELS, SCALES, TECHNO_RIFFS, build_scale, generate_pattern, mutate_pattern, quantize_pattern
 
 out = mido.open_output("TechnoMidi", virtual=True)
 devs = glob.glob("/dev/input/by-id/*-event-kbd")
@@ -20,6 +20,8 @@ bar_count = 0
 cutoff = 80
 drive = 85
 delay_send = 80
+DELAY_SEND_LEVELS = (0, 30, 60, 80, 100, 120)
+delay_send_idx = DELAY_SEND_LEVELS.index(delay_send)
 dj_hpf = 0
 key_shift = 0
 scale_idx = 3
@@ -28,7 +30,7 @@ kick_on = True
 clap_on = True
 hat_on = True
 ride_on = True
-anvil_on = True
+grit808_on = True
 acid_on = True
 
 stutter_roll = False
@@ -49,6 +51,7 @@ KICK_GROOVES = [
     ("DOUBLE RAVE",  [0, 4, 8, 12, 14, 15])
 ]
 groove_idx = 0
+drum_feel_idx = 0
 
 pat_idx = 0
 RIFF_NAMES = [name for name, _ in TECHNO_RIFFS]
@@ -80,14 +83,12 @@ def draw_ui():
         elif s in (0, 4, 8, 12): pat_str += "▮ "
         else: pat_str += "· "
     
-    c_b = "█" * int(cutoff / 6) + "░" * (21 - int(cutoff / 6))
-    d_b = "█" * int(drive / 6) + "░" * (21 - int(drive / 6))
-    h_b = "█" * int(dj_hpf / 6) + "░" * (21 - int(dj_hpf / 6))
     
     print("==========================================================================")
     print(f" [SYS.07] BERGHAIN DUB CONSOLE // RIFF: #{pat_idx + 1} ({RIFF_NAMES[pat_idx]})")
     print(f" TEMPO: {bpm:.0f} BPM [-/=] | SCALE: {SCALES[scale_idx][0]} [N]")
     print(f" TRANSPOSE: {key_shift:+d} st ({('C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B')[key_shift % 12]}) | GROOVE: {KICK_GROOVES[groove_idx][0]} | SWING: {SWING_MODES[swing_idx][0]}")
+    print(f" DRUM FEEL: {DRUM_FEELS[drum_feel_idx][0]} [Z] | ECHO [D]: {delay_send}/127")
     scene_name = SCENES[scene_idx][0]
     next_scene = f" | NEXT: {SCENES[pending_scene][0]} at 4-bar boundary" if pending_scene is not None else ""
     print(f" SCENE: {scene_name}{next_scene} | BAR: {bar_count % 4 + 1}/4")
@@ -99,12 +100,12 @@ def draw_ui():
     print("  [C]     CLAP:             [" + ("\033[92mON\033[0m" if clap_on else "\033[90m·\033[0m") + "]     |   [W] AIR-RAID SIREN: [" + ("\033[91mACTIVE\033[0m" if siren_on else "IDLE") + "]")
     print("  [H]     OFFBEAT HAT:      [" + ("\033[92mON\033[0m" if hat_on else "\033[90m·\033[0m") + "]     |   [Y] CYCLE 909 GROOVE SWING")
     print("  [S]     16th RIDE:        [" + ("\033[92mON\033[0m" if ride_on else "\033[90m·\033[0m") + "]     |   [F] DUB CHORD STAB")
-    print("  [E]     METAL ANVIL:      [" + ("\033[92mON\033[0m" if anvil_on else "\033[90m·\033[0m") + "]     |   [J] SWITCH KICK GROOVE")
+    print("  [E] GRIT 808: " + ("ON" if grit808_on else "OFF") + "          | [J] KICK GROOVE")
     print("  [A]     303 ACID:         [" + ("\033[92mON\033[0m" if acid_on else "\033[90m·\033[0m") + "]     |   [O] FLIP OCTAVE (HIGH/LOW)")
     print("--------------------------------------------------------------------------")
-    print(f" [UP/DN] CUTOFF:     [{c_b}] {cutoff * 45 + 90} Hz")
-    print(f" [LF/RT] OVERDRIVE:  [{d_b}] {drive}% DRIVE")
-    print(f" [[ / ]] DJ BASS-CUT:[{h_b}] " + ("\033[91mSUB KILL!\033[0m" if dj_hpf > 30 else "FULL SUB"))
+    print(f" [UP/DN] CUTOFF:     {cutoff * 45 + 90} Hz")
+    print(f" [LF/RT] OVERDRIVE:  {drive}% DRIVE")
+    print(f" [[ / ]] DJ BASS-CUT: {dj_hpf}/127 " + ("SUB CUT" if dj_hpf > 30 else "FULL SUB"))
     print("--------------------------------------------------------------------------")
     print(" PERFORMANCE DROPS:                 | ACID GENERATORS:")
     print("  [T] HOLD TAPE-STOP BRAKE          |   [M] MUTATE IN SCALE")
@@ -112,18 +113,18 @@ def draw_ui():
     print("  [X] AUTO-BUILD RISER DROP         |   [< / >] TRANSPOSE KEY (+/-)")
     print("  [F1-F4] QUEUE SCENE (APPLIES EVERY 4 BARS)")
     print("  [I] RADIO SCAN [P] BEACON [U] STEEL HIT")
-    print("  [K] SOLO KICK BREAKDOWN           |   RIFFS: [1] [2] [3] [4] [5] [6] [7] [8]")
+    print("  [K] TOGGLE NON-KICK PARTS         |   RIFFS: [1] [2] [3] [4] [5] [6] [7] [8]")
     print("  [R] RECORD WAV: " + ("\033[91m● LIVE\033[0m" if recording else "OFF") + "           |   [Q] EXIT SYSTEM")
     print("==========================================================================")
 
 def clock_loop():
     global step, bar_count, tape_drag, auto_build, build_step
-    global pending_scene, scene_idx, kick_on, clap_on, hat_on, ride_on, anvil_on, acid_on
+    global pending_scene, scene_idx, kick_on, clap_on, hat_on, ride_on, grit808_on, acid_on
     while running:
         s_time = time.time()
         if step == 0 and bar_count % 4 == 0 and pending_scene is not None:
             scene_idx = pending_scene
-            kick_on, clap_on, hat_on, ride_on, anvil_on, acid_on = SCENES[scene_idx][1]
+            kick_on, clap_on, hat_on, ride_on, grit808_on, acid_on = SCENES[scene_idx][1]
             pending_scene = None
 
         if tape_stop:
@@ -147,15 +148,16 @@ def clock_loop():
                 out.send(mido.Message("note_on", channel=9, note=36, velocity=125))
         elif not tape_stop:
             kick_steps = KICK_GROOVES[groove_idx][1]
+            _, clap_steps, hat_steps, ride_steps, grit808_steps = DRUM_FEELS[drum_feel_idx]
             if kick_on and step in kick_steps:
                 out.send(mido.Message("note_on", channel=9, note=36, velocity=120))
-            if clap_on and step in (4, 12):
+            if clap_on and step in clap_steps:
                 out.send(mido.Message("note_on", channel=9, note=38, velocity=115))
-            if hat_on and step in (2, 6, 10, 14):
+            if hat_on and step in hat_steps:
                 out.send(mido.Message("note_on", channel=9, note=42, velocity=100))
-            if ride_on and step % 2 == 1:
+            if ride_on and step in ride_steps:
                 out.send(mido.Message("note_on", channel=9, note=51, velocity=90))
-            if anvil_on and step % 7 == 0:
+            if grit808_on and step in grit808_steps:
                 out.send(mido.Message("note_on", channel=9, note=56, velocity=85))
             if acid_on:
                 note = active_pat[step]
@@ -186,7 +188,7 @@ for ev in dev.read_loop():
             elif ev.code == evdev.ecodes.KEY_C: clap_on = not clap_on
             elif ev.code == evdev.ecodes.KEY_H: hat_on = not hat_on
             elif ev.code == evdev.ecodes.KEY_S: ride_on = not ride_on
-            elif ev.code == evdev.ecodes.KEY_E: anvil_on = not anvil_on
+            elif ev.code == evdev.ecodes.KEY_E: grit808_on = not grit808_on
             elif ev.code == evdev.ecodes.KEY_A: acid_on = not acid_on
             elif ev.code in SAMPLE_NOTES:
                 out.send(mido.Message("note_on", channel=9, note=SAMPLE_NOTES[ev.code], velocity=120))
@@ -195,6 +197,8 @@ for ev in dev.read_loop():
                 out.send(mido.Message("note_on", channel=9, note=62, velocity=127 if siren_on else 0))
             elif ev.code == evdev.ecodes.KEY_Y:
                 swing_idx = (swing_idx + 1) % len(SWING_MODES)
+            elif ev.code == evdev.ecodes.KEY_Z:
+                drum_feel_idx = (drum_feel_idx + 1) % len(DRUM_FEELS)
             elif ev.code == evdev.ecodes.KEY_J:
                 groove_idx = (groove_idx + 1) % len(KICK_GROOVES)
             elif ev.code == evdev.ecodes.KEY_X:
@@ -207,7 +211,7 @@ for ev in dev.read_loop():
                 hat_on = acid_on
                 clap_on = acid_on
                 ride_on = acid_on
-                anvil_on = acid_on
+                grit808_on = acid_on
             elif ev.code == evdev.ecodes.KEY_O:
                 active_pat = [(n + 12 if n < 48 else n - 12) if n > 0 else 0 for n in active_pat]
             elif ev.code == evdev.ecodes.KEY_DOT:
@@ -235,7 +239,8 @@ for ev in dev.read_loop():
                 pat_idx = num_map[ev.code]
                 active_pat = quantize_pattern(PATTERNS[pat_idx], current_scale())
             elif ev.code == evdev.ecodes.KEY_D:
-                delay_send = 0 if delay_send >= 100 else delay_send + 30
+                delay_send_idx = (delay_send_idx + 1) % len(DELAY_SEND_LEVELS)
+                delay_send = DELAY_SEND_LEVELS[delay_send_idx]
                 out.send(mido.Message("control_change", control=4, value=delay_send))
             elif ev.code == evdev.ecodes.KEY_RIGHTBRACE:
                 dj_hpf = min(120, dj_hpf + 15)

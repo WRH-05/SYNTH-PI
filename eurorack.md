@@ -80,7 +80,7 @@ Suggested controls:
 | Pot 8 | Master macro, such as a mapped combination of effect values |
 | Encoder turn | Select riff or scale |
 | Encoder press | Confirm selection / toggle the selected part |
-| Buttons | Kick, clap, hat, ride, anvil, acid, generate, mutate |
+| Buttons | Kick, clap, hat, ride, gritty 808, acid, generate, mutate |
 | Four scene buttons | Queue Intro, Groove, Break, and Drop |
 | LEDs | Part on/off, selected scene, or beat pulse |
 
@@ -142,9 +142,9 @@ The Pure Data patch already responds to these MIDI controls:
 | CC1, values 0–127 | Filter cutoff |
 | CC2, values 0–127 | Drive |
 | CC3, 0 or 127 | Start/stop recording |
-| CC4, values 0–127 | Delay send |
+| CC4, values 0–127 | Delay / echo send |
 | CC5, values 0–127 | DJ bass cut / high-pass |
-| Channel 10 notes 36, 38, 42, 51, 56, 60 | Kick, clap, hat, ride, anvil, chord stab |
+| Channel 10 notes 36, 38, 42, 51, 56, 60 | Kick, clap, hat, ride, gritty 808, chord stab |
 | Channel 10 notes 64–67 | Numbers, scan, beacon, and steel samples |
 
 Channel 10 here means MIDI channel index 9 in `techno.py`/Mido. The techno
@@ -159,7 +159,7 @@ Recommended software mapping for the host MIDI-input handler:
 | Controller input | Host action |
 | --- | --- |
 | CC1–CC5 | Update the matching stored parameter and forward the CC to Pure Data |
-| Dedicated CC or button notes | Toggle kick/clap/hat/ride/anvil/acid state |
+| Dedicated CC or button notes | Toggle kick/clap/hat/ride/808/acid state |
 | Encoder increments | Select riff or scale, with wraparound |
 | Scene buttons | Queue scene; apply at the existing four-bar boundary |
 | Generate/mutate buttons | Call the existing scale-aware pattern functions |

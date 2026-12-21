@@ -27,8 +27,9 @@ Windows launchers.
   selection, transpose, scenes, performance effects, and MIDI output.
 - `music.py`: scale definitions and reusable scale building, quantization,
   random riff generation, mutation, and the eight built-in techno riffs.
--   `techno.pd`: techno MIDI receiver, acid voice with a separate sub-bass layer,
-  drum synthesis, samples, effects, master output, and WAV recording.
+- `techno.pd`: techno MIDI receiver, acid voice with a separate sub-bass layer,
+  gritty synthesized 808 hit, drum synthesis, samples, effects, master output,
+  and WAV recording.
 - `jam.py`: keyboard notes, drum pads, sound selection, and a simple drum loop.
 - `jam.sh`: starts the FluidSynth-based jam mode.
 - `run.sh` and `run_techno.sh`: start Pure Data and their corresponding
@@ -71,13 +72,14 @@ virtual MIDI ports; the scripts try to connect them with `aconnect`.
 - `G` / `M`: generate a riff or mutate the active one in the current scale.
 - `,` / `.`: transpose down/up by one semitone, bounded to ±12 semitones.
 - `-` / `=`: change tempo by 2 BPM, bounded to 60–200 BPM.
-- `Space`, `C`, `H`, `S`, `E`, `A`: toggle kick, clap, hat, ride, anvil, and
-  acid. `K` toggles acid and the other non-kick parts together.
+- `Space`, `C`, `H`, `S`, `E`, `A`: toggle kick, clap, hat, ride, gritty
+  808 hit, and acid. `K` toggles acid and the other non-kick parts together.
 - `J`: cycle Straight 4/4, Half-Time Stomp, and Double Rave kick grooves.
-  `Y`: cycle swing presets.
+  `Z`: cycle Industrial, Half-Time, and Sparse patterns for clap, hat, ride,
+  and gritty 808. `Y`: cycle swing presets.
 - Up/down arrows: raise/lower filter cutoff. Left/right arrows:
-  lower/raise drive. `D`: cycle delay send. `[` / `]`: lower/raise the
-  DJ high-pass (bass cut).
+  lower/raise drive. `D`: cycle delay/echo send through
+  0/30/60/80/100/120. `[` / `]`: lower/raise the DJ high-pass (bass cut).
 - Hold `B` for a stutter roll; hold `T` for tape stop; `X` starts an automatic
   build. `O` flips the active riff's octave.
 - `F1`–`F4`: queue Intro, Groove, Break, or Drop; apply at the next
@@ -101,11 +103,11 @@ values; `0` means a rest.
 | CC1 | Acid filter cutoff |
 | CC2 | Overdrive |
 | CC3 | Recording toggle (`127` starts, `0` stops) |
-| CC4 | Delay send |
+| CC4 | Delay / echo send |
 | CC5 | DJ bass cut / high-pass |
 
 Drum and effect triggers are sent on MIDI channel index 9 (MIDI channel 10):
-note 36 kick, 38 clap, 42 hat, 51 ride, 56 anvil, 60 chord stab, 62 siren,
+note 36 kick, 38 clap, 42 hat, 51 ride, 56 gritty 808 hit, 60 chord stab, 62 siren,
 and notes 64–67 for the sample triggers. Acid notes are sent on channel index
 0. Keep the controller and Pure Data mappings synchronized when changing this
 contract.

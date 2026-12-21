@@ -20,6 +20,18 @@ TECHNO_RIFFS = [
     ("Cascading Arp", [36, 39, 41, 43, 48, 43, 41, 39, 36, 39, 41, 43, 48, 51, 48, 43]),
 ]
 
+DRUM_FEELS = [
+    (
+        "INDUSTRIAL",
+        (4, 12),
+        (2, 6, 10, 14),
+        tuple(range(1, 16, 2)),
+        (0, 7, 12),
+    ),
+    ("HALF-TIME", (8,), (4, 12), (2, 6, 10, 14), (0, 10)),
+    ("SPARSE", (12,), (6, 14), (7, 15), (0,)),
+]
+
 
 def build_scale(root, intervals, octaves=2):
     return [
