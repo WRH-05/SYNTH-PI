@@ -111,7 +111,7 @@ def draw_ui():
     print("  [B] HOLD MACHINE-GUN ROLL         |   [G] GENERATE IN SCALE")
     print("  [X] AUTO-BUILD RISER DROP         |   [< / >] TRANSPOSE KEY (+/-)")
     print("  [F1-F4] QUEUE SCENE (APPLIES EVERY 4 BARS)")
-    print("  [I] RADIO SCAN [P] BEACON [U] STEEL HIT")
+    print("  [I] RADIO SCAN [P] ACHTUNG [U] STEEL HIT")
     print("  [K] TOGGLE NON-KICK PARTS         |   RIFFS: [1] [2] [3] [4] [5] [6] [7] [8]")
     print("  [R] RECORD WAV: " + ("\033[91m● LIVE\033[0m" if recording else "OFF") + "           |   [Q] EXIT SYSTEM")
     print("==========================================================================")
