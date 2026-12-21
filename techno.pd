@@ -125,7 +125,7 @@
 #X obj 650 125 bp~ 1500 3;
 #X obj 650 155 *~ 0.32;
 #X obj 650 205 select 66;
-#X msg 650 235 open /home/wrh/synth/transmitter_beacon.wav \, 1;
+#X msg 650 235 open /home/wrh/synth/signalis_inspo.wav \, 1;
 #X obj 650 265 readsf~ 1;
 #X obj 650 295 bp~ 1000 2;
 #X obj 650 325 *~ 0.28;

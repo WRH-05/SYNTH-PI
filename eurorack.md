@@ -145,7 +145,7 @@ The Pure Data patch already responds to these MIDI controls:
 | CC4, values 0–127 | Delay / echo send |
 | CC5, values 0–127 | DJ bass cut / high-pass |
 | Channel 10 notes 36, 38, 42, 51, 56, 60 | Kick, clap, hat, ride, gritty 808, chord stab |
-| Channel 10 notes 64–67 | Numbers, scan, beacon, and steel samples |
+| Channel 10 notes 64–67 | Numbers, scan, original warning, and steel samples |
 
 Channel 10 here means MIDI channel index 9 in `techno.py`/Mido. The techno
 script currently sends these messages to Pure Data; the controller should send

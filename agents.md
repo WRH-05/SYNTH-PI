@@ -36,6 +36,8 @@ Windows launchers.
   controller, connect MIDI, and clean up those child processes on exit.
 - `generate_techno_samples.py`: deterministically generates the three original
   scan, beacon, and steel-impact WAV samples used in techno mode.
+- `signalis_inspo.wav`: original broadcast-style recording triggered by `P` in
+  techno mode; the Pd patch expects it at `/home/wrh/synth/signalis_inspo.wav`.
 - `tests/test_music.py`: unit tests for scale-aware musical pattern helpers
   and built-in techno riff invariants.
 - `eurorack.md`: hardware-controller ideas and MIDI/CV safety guidance; the
