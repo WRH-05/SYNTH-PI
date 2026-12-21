@@ -1,5 +1,6 @@
 import evdev, mido, glob, time, threading, sys
 from music import DRUM_FEELS, KICK_GROOVES, SCALES, TECHNO_RIFFS, build_scale, generate_pattern, mutate_pattern, quantize_pattern
+from techno_ui import drum_channel_row, level_meter
 
 out = mido.open_output("TechnoMidi", virtual=True)
 devs = glob.glob("/dev/input/by-id/*-event-kbd")
@@ -77,8 +78,11 @@ def draw_ui():
         if s == step: pat_str += "\033[92m●\033[0m "
         elif s in (0, 4, 8, 12): pat_str += "▮ "
         else: pat_str += "· "
-    
-    
+
+    cutoff_meter = level_meter(cutoff)
+    drive_meter = level_meter(drive)
+    bass_cut_meter = level_meter(dj_hpf)
+
     print("==========================================================================")
     print(f" [SYS.07] BERGHAIN DUB CONSOLE // RIFF: #{pat_idx + 1} ({RIFF_NAMES[pat_idx]})")
     print(f" TEMPO: {bpm:.0f} BPM [-/=] | SCALE: {SCALES[scale_idx][0]} [N]")
@@ -91,16 +95,16 @@ def draw_ui():
     print(f" STEP:  [ {pat_str}]")
     print("--------------------------------------------------------------------------")
     print(" DRUM CHANNELS:                      | LIVE WEAPONS:")
-    print("  [SPACE] KICK (SIDECHAIN): [" + ("\033[92mON\033[0m" if kick_on else "\033[90m·\033[0m") + "]     |   [V] NUMBERS STATION")
-    print("  [C]     CLAP:             [" + ("\033[92mON\033[0m" if clap_on else "\033[90m·\033[0m") + "]     |   [W] AIR-RAID SIREN: [" + ("\033[91mACTIVE\033[0m" if siren_on else "IDLE") + "]")
-    print("  [H]     OFFBEAT HAT:      [" + ("\033[92mON\033[0m" if hat_on else "\033[90m·\033[0m") + "]     |   [Y] CYCLE 909 GROOVE SWING")
-    print("  [S]     16th RIDE:        [" + ("\033[92mON\033[0m" if ride_on else "\033[90m·\033[0m") + "]     |   [F] DUB CHORD STAB")
-    print("  [E] GRIT 808: " + ("ON" if grit808_on else "OFF") + "          | [J] KICK GROOVE")
-    print("  [A]     303 ACID:         [" + ("\033[92mON\033[0m" if acid_on else "\033[90m·\033[0m") + "]     |   [O] FLIP OCTAVE (HIGH/LOW)")
+    print(drum_channel_row("SPACE", "KICK (SIDECHAIN)", kick_on, "[V] NUMBERS STATION"))
+    print(drum_channel_row("C", "CLAP", clap_on, "[W] AIR-RAID SIREN: [" + ("\033[91mACTIVE\033[0m" if siren_on else "IDLE") + "]"))
+    print(drum_channel_row("H", "OFFBEAT HAT", hat_on, "[Y] CYCLE 909 GROOVE SWING"))
+    print(drum_channel_row("S", "16th RIDE", ride_on, "[F] DUB CHORD STAB"))
+    print(drum_channel_row("E", "GRIT 808", grit808_on, "[J] KICK GROOVE"))
+    print(drum_channel_row("A", "303 ACID", acid_on, "[O] FLIP OCTAVE (HIGH/LOW)"))
     print("--------------------------------------------------------------------------")
-    print(f" [UP/DN] CUTOFF:     {cutoff * 45 + 90} Hz")
-    print(f" [LF/RT] OVERDRIVE:  {drive}% DRIVE")
-    print(f" [[ / ]] DJ BASS-CUT: {dj_hpf}/127 " + ("SUB CUT" if dj_hpf > 30 else "FULL SUB"))
+    print(f" [UP/DN] CUTOFF:     [{cutoff_meter}] {cutoff * 45 + 90} Hz")
+    print(f" [LF/RT] OVERDRIVE:  [{drive_meter}] {drive}% DRIVE")
+    print(f" [[ / ]] DJ BASS-CUT: [{bass_cut_meter}] {dj_hpf}/127 " + ("SUB CUT" if dj_hpf > 30 else "FULL SUB"))
     print("--------------------------------------------------------------------------")
     print(" PERFORMANCE DROPS:                 | ACID GENERATORS:")
     print("  [T] HOLD TAPE-STOP BRAKE          |   [M] MUTATE IN SCALE")

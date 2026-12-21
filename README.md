@@ -12,10 +12,10 @@ sound. The project currently has three ways to play:
 
 ## Listen
 
-[Listen to techno_live.wav](./techno_live.wav)
+[Listen to techno_live.wav](https://github.com/WRH-05/SYNTH-PI/blob/main/techno_live.wav)
 
-This opens the recording from the repository. GitHub may preview the WAV or
-offer it as a download, depending on the browser.
+This opens the recording in the repository. GitHub may offer the WAV as a
+download, depending on the browser.
 
 ## What you need
 
