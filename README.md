@@ -40,7 +40,7 @@ not connect automatically.
   scales. `G` generates and `M` mutates a riff within the selected scale.
 - `-` / `=`: lower / raise tempo by 2 BPM (60–200 BPM).
 - `Space`, `C`, `H`, `S`, `E`, `A`: toggle kick, clap, hat, ride, gritty
-  808 hit, and acid. `J` cycles kick grooves; `Z` cycles Industrial,
+  808 hit, and acid. `J` cycles five kick grooves; `Z` cycles Industrial,
   Half-Time, and Sparse patterns for the other drum parts; `Y` changes swing.
 - `K` toggles acid and the other non-kick parts together.
 - Arrow keys adjust cutoff and drive; `D` cycles echo send through

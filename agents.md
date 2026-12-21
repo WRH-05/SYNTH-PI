@@ -25,8 +25,8 @@ Windows launchers.
   drive, and recording patch.
 - `techno.py`: techno keyboard input, 16-step clock, drum parts, riff/scale
   selection, transpose, scenes, performance effects, and MIDI output.
-- `music.py`: scale definitions and reusable scale building, quantization,
-  random riff generation, mutation, and the eight built-in techno riffs.
+- `music.py`: scale definitions, drum-feel patterns, reusable scale building,
+  quantization, random riff generation, mutation, and the built-in techno riffs.
 - `techno.pd`: techno MIDI receiver, acid voice with a separate sub-bass layer,
   gritty synthesized 808 hit, drum synthesis, samples, effects, master output,
   and WAV recording.
@@ -74,9 +74,9 @@ virtual MIDI ports; the scripts try to connect them with `aconnect`.
 - `-` / `=`: change tempo by 2 BPM, bounded to 60–200 BPM.
 - `Space`, `C`, `H`, `S`, `E`, `A`: toggle kick, clap, hat, ride, gritty
   808 hit, and acid. `K` toggles acid and the other non-kick parts together.
-- `J`: cycle Straight 4/4, Half-Time Stomp, and Double Rave kick grooves.
-  `Z`: cycle Industrial, Half-Time, and Sparse patterns for clap, hat, ride,
-  and gritty 808. `Y`: cycle swing presets.
+- `J`: cycle Straight 4/4, Half-Time Stomp, Double Rave, Industrial March,
+  and Half-Time Pickup kick grooves. `Z`: cycle Industrial, Half-Time, and
+  Sparse patterns for clap, hat, ride, and gritty 808. `Y`: cycle swing presets.
 - Up/down arrows: raise/lower filter cutoff. Left/right arrows:
   lower/raise drive. `D`: cycle delay/echo send through
   0/30/60/80/100/120. `[` / `]`: lower/raise the DJ high-pass (bass cut).
@@ -152,6 +152,8 @@ Prefer putting pure musical data/helpers in `music.py`.
 - Keep keyboard input behavior compatible with Linux `evdev`.
 - Treat generated riffs as new musical material. Use broad sound/genre
   descriptors for references; do not reproduce a named recording's melody.
+- Use original or properly licensed sample assets; do not include audio copied
+  from copyrighted games or recordings.
 - Do not add hardware or Eurorack CV features based on `eurorack.md` without
   implementing and documenting the host-side MIDI/input path and electrical
   protection needed for that feature.

@@ -1,7 +1,7 @@
 import random
 import unittest
 
-from music import DRUM_FEELS, SCALES, TECHNO_RIFFS, build_scale, generate_pattern, mutate_pattern, quantize_pattern
+from music import DRUM_FEELS, KICK_GROOVES, SCALES, TECHNO_RIFFS, build_scale, generate_pattern, mutate_pattern, quantize_pattern
 
 
 class MusicPatternTests(unittest.TestCase):
@@ -63,6 +63,23 @@ class MusicPatternTests(unittest.TestCase):
             with self.subTest(feel=feel_name):
                 for steps in part_steps:
                     self.assertTrue(all(0 <= step < 16 for step in steps))
+
+    def test_kick_grooves_include_pickup_variations_on_sixteen_step_grid(self):
+        names = [name for name, _ in KICK_GROOVES]
+
+        self.assertEqual(
+            names,
+            [
+                "STRAIGHT 4/4",
+                "HALF-TIME STOMP",
+                "DOUBLE RAVE",
+                "INDUSTRIAL MARCH",
+                "HALF-TIME PICKUP",
+            ],
+        )
+        for groove_name, steps in KICK_GROOVES:
+            with self.subTest(groove=groove_name):
+                self.assertTrue(all(0 <= step < 16 for step in steps))
 
 
 if __name__ == "__main__":

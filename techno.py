@@ -1,5 +1,5 @@
 import evdev, mido, glob, time, threading, sys
-from music import DRUM_FEELS, SCALES, TECHNO_RIFFS, build_scale, generate_pattern, mutate_pattern, quantize_pattern
+from music import DRUM_FEELS, KICK_GROOVES, SCALES, TECHNO_RIFFS, build_scale, generate_pattern, mutate_pattern, quantize_pattern
 
 out = mido.open_output("TechnoMidi", virtual=True)
 devs = glob.glob("/dev/input/by-id/*-event-kbd")
@@ -45,11 +45,6 @@ running = True
 SWING_MODES = [("STRAIGHT (50%)", 0.0), ("SUBTLE (54%)", 0.08), ("909 BOUNCE (58%)", 0.16), ("HEAVY SWING (62%)", 0.24)]
 swing_idx = 0
 
-KICK_GROOVES = [
-    ("STRAIGHT 4/4", [0, 4, 8, 12]),
-    ("HALF-TIME STOMP", [0, 8]),
-    ("DOUBLE RAVE",  [0, 4, 8, 12, 14, 15])
-]
 groove_idx = 0
 drum_feel_idx = 0
 

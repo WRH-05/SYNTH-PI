@@ -32,6 +32,14 @@ DRUM_FEELS = [
     ("SPARSE", (12,), (6, 14), (7, 15), (0,)),
 ]
 
+KICK_GROOVES = [
+    ("STRAIGHT 4/4", (0, 4, 8, 12)),
+    ("HALF-TIME STOMP", (0, 8)),
+    ("DOUBLE RAVE", (0, 4, 8, 12, 14, 15)),
+    ("INDUSTRIAL MARCH", (0, 4, 8, 12, 14)),
+    ("HALF-TIME PICKUP", (0, 8, 14)),
+]
+
 
 def build_scale(root, intervals, octaves=2):
     return [
