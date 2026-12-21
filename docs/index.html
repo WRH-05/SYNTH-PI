@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#111318">
+    <title>SYNTH-PI — Techno live recording</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: system-ui, sans-serif;
+        background: #111318;
+        color: #f2f2f2;
+      }
+
+      body {
+        box-sizing: border-box;
+        display: grid;
+        min-height: 100vh;
+        margin: 0;
+        padding: 1.5rem;
+        place-items: center;
+      }
+
+      main {
+        width: min(100%, 38rem);
+        padding: 2rem;
+        border: 1px solid #414651;
+        border-radius: 0.75rem;
+        background: #1b1e25;
+      }
+
+      h1 {
+        margin-top: 0;
+      }
+
+      audio {
+        width: 100%;
+        margin: 1rem 0;
+      }
+
+      a {
+        color: #9dc8ff;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>SYNTH-PI: Techno live recording</h1>
+      <p>Listen to the techno groovebox recording.</p>
+      <audio controls preload="metadata">
+        <source src="techno_live.wav" type="audio/wav">
+        Your browser does not support the audio player.
+      </audio>
+      <p><a href="techno_live.wav">Open or download the WAV file</a></p>
+      <p><a href="https://github.com/WRH-05/SYNTH-PI">Back to the repository</a></p>
+    </main>
+  </body>
+</html>

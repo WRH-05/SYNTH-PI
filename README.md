@@ -10,6 +10,14 @@ sound. The project currently has three ways to play:
 | `run_techno.sh` | Techno groovebox | Control a 16-step riff and drum groove, change tempo feel, and perform live variations. |
 | `jam.sh` | MIDI keyboard jam | Play notes and drum pads through FluidSynth, switch sounds, and toggle a drum beat. |
 
+## Listen
+
+[Play the techno_live.wav recording](https://wrh-05.github.io/SYNTH-PI/)
+
+The player is hosted on GitHub Pages. In the repository's **Settings → Pages**,
+set the build and deployment source to **GitHub Actions**; the player deploys
+when changes are pushed to `main`.
+
 ## What you need
 
 - Linux (including Raspberry Pi OS), a keyboard, and working ALSA audio/MIDI.
